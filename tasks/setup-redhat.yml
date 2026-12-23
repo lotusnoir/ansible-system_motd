@@ -8,7 +8,7 @@
   ansible.builtin.lineinfile:
     path: /etc/pam.d/sshd
     regexp: '^#?\s*session\s+\S+\s+pam_motd\.so.*$'
-    line: 'session    optional     pam_exec.so stdout /etc/motd.d/20-infos'
+    line: 'session    optional     pam_exec.so stdout /etc/motd.d/{{ motd_script_default_priority }}-infos'
     backup: true
   when: pam_sshd_stat.stat.exists
 
@@ -21,7 +21,7 @@
 
 - name: Set persistent SELinux context for motd script
   community.general.sefcontext:
-    target: "/etc/motd.d/20-infos"
+    target: "/etc/motd.d/{{ motd_script_default_priority }}-infos"
     setype: bin_t
     state: present
   when: ansible_facts.selinux.status | default('disabled') == "enabled"
