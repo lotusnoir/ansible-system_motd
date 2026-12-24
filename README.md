@@ -31,6 +31,18 @@ none
 | OracleLinux | 8, 9, 10 |
 | RedHat | 8, 9, 10 |
 
+## Benchmark
+
+Mean time spent in the role during its CI tests, in a container. The second run has nothing to change.
+
+| Distribution | First run | Second run | Tests |
+|--------------|----------:|-----------:|------:|
+| debian11 | 8.9 s | 9.6 s | 1 |
+| debian12 | 9.4 s | 9.0 s | 1 |
+| debian13 | 11.3 s | 10.5 s | 1 |
+| oraclelinux8 | 8.8 s | 11.0 s | 1 |
+| **Mean** | **9.6 s** | **10.0 s** | 4 |
+
 ## Role variables
 
 See [variables](/defaults/main.yml) for the full list with raw defaults.
@@ -68,7 +80,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 
 > `motd_requirements` still lists `bc` as a package dependency in `vars/main.yml`, even though the `infos.sh.j2` template has been reworked to use `awk`/`bash` instead of `bc` — worth revisiting to drop the dependency entirely.
 >
-> On RedHat family, deployed scripts must also be registered via `motd_script_add_profile` (defaults to `[{name: infos, priority: motd_script_default_priority}]`) so they actually run at login.
+> On RedHat family, deployed scripts must also be registered via `motd_script_add_profile` (defaults to `[{name: infos, priority: motd_script_default_priority}]`) so they actually run at login: the script `/etc/motd.d/<priority>-<name>` is called by PAM in `/etc/pam.d/sshd`.
 >
 > A success flag file is written to `/var/cache/ansible/<role_name>` when `success_run_flag` is set and true, on Debian/RedHat families only.
 >

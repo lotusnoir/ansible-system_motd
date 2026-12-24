@@ -32,7 +32,16 @@
   ansible.builtin.file:
     path: "{{ item.path }}"
     state: absent
-  loop: "{{ motd_files.files }}"
+  loop: "{{ motd_files.files | rejectattr('path', 'in', __motd_kept) }}"
+  loop_control:
+    label: "{{ item.path }}"
+  vars:
+    # The scripts deployed below
+    __motd_names: >-
+      {{ motd_script_content | default([], true) | map(attribute='name') | list
+         + ([motd_script_default_priority ~ '-infos'] if motd_script_default | bool else [])
+         + (query('fileglob', motd_script_local_path ~ '/*') | map('basename') | list if motd_script_local_path | length > 0 else []) }}
+    __motd_kept: "{{ __motd_names | map('regex_replace', '^', __motd_config_path ~ '/') | list }}"
   when: motd_script_remove_all | bool
 
 - name: "Remove default scripts"
